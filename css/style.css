@@ -1592,6 +1592,19 @@ textarea {
   margin-bottom: 0;
 }
 
+.form-success-banner[data-state="error"] {
+  border-color: var(--color-error);
+}
+
+.form-success-banner[data-state="error"] h3 {
+  color: var(--color-error);
+}
+
+.form-card button:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+
 @media (max-width: 900px) {
   .contact-layout {
     grid-template-columns: minmax(0, 1fr);
