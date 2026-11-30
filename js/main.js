@@ -190,16 +190,20 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       successBanner.style.display = 'none';
 
+      let requestTimeout;
       try {
         const ajaxEndpoint = form.action.replace('https://formsubmit.co/', 'https://formsubmit.co/ajax/');
         const formData = Object.fromEntries(new FormData(form).entries());
+        const controller = new AbortController();
+        requestTimeout = window.setTimeout(() => controller.abort(), 15000);
         const response = await fetch(ajaxEndpoint, {
           method: 'POST',
           body: JSON.stringify(formData),
           headers: {
             Accept: 'application/json',
             'Content-Type': 'application/json'
-          }
+          },
+          signal: controller.signal
         });
         const result = await response.json();
 
@@ -219,14 +223,30 @@ document.addEventListener('DOMContentLoaded', () => {
           event_category: 'engagement'
         });
       } catch (error) {
-        if (statusTitle) statusTitle.textContent = 'We could not send your enquiry';
+        if (statusTitle) statusTitle.textContent = error.name === 'AbortError'
+          ? 'We could not confirm delivery'
+          : 'We could not send your enquiry';
         if (statusMessage) {
-          statusMessage.innerHTML = 'Please try again, or email us directly at <a href="mailto:info@1lifeaccounting.com" class="email-track">info@1lifeaccounting.com</a>.';
+          statusMessage.innerHTML = 'The form service did not confirm receipt. Your enquiry may still have been sent. To make sure we receive your details, <a href="mailto:info@1lifeaccounting.com" class="email-track">email them to info@1lifeaccounting.com</a>.';
+          const fallbackEmail = statusMessage.querySelector('a');
+          if (fallbackEmail) {
+            const values = new FormData(form);
+            const subject = encodeURIComponent('1Life Accounting consultation enquiry');
+            const body = encodeURIComponent(
+              `Name: ${values.get('name') || ''}\n` +
+              `Email: ${values.get('email') || ''}\n` +
+              `Company: ${values.get('company') || 'N/A'}\n` +
+              `Phone: ${values.get('phone') || 'N/A'}\n\n` +
+              `Enquiry:\n${values.get('help') || ''}`
+            );
+            fallbackEmail.href = `mailto:info@1lifeaccounting.com?subject=${subject}&body=${body}`;
+          }
         }
         successBanner.dataset.state = 'error';
         successBanner.style.display = 'block';
         successBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } finally {
+        window.clearTimeout(requestTimeout);
         if (submitButton) {
           submitButton.disabled = false;
           submitButton.textContent = 'Send Enquiry';
