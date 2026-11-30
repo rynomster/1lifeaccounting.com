@@ -146,13 +146,15 @@
         <!-- Consultation Request Form (Compliant with DESIGN.md section 6) -->
         <div class="form-card">
           <h2>Send a Consultation Request</h2>
-          <p>Complete this short form and an advisor will get back to you promptly to confirm a convenient meeting time.</p>
+          <p>Complete this short form and select Send Enquiry. Your details will be emailed to our team.</p>
 
-          <form id="consultation-form" novalidate>
+          <form id="consultation-form" action="https://formsubmit.co/info@1lifeaccounting.com" method="POST" novalidate>
+            <input type="hidden" name="_subject" value="New 1Life Accounting consultation enquiry">
+            <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none;">
             <div class="form-row">
               <div class="form-group" id="group-name">
                 <label for="name">Your Name <span class="required-star" aria-hidden="true">*</span></label>
-                <input type="text" id="name" name="name" required autocomplete="name" placeholder="e.g. David Campbell">
+                <input type="text" id="name" name="name" required autocomplete="name" placeholder="e.g. David Campbell" aria-describedby="error-name" aria-invalid="false">
                 <span class="field-error-msg" id="error-name" role="alert">Please enter your name.</span>
               </div>
 
@@ -165,7 +167,7 @@
             <div class="form-row">
               <div class="form-group" id="group-email">
                 <label for="email">Work Email <span class="required-star" aria-hidden="true">*</span></label>
-                <input type="email" id="email" name="email" required autocomplete="email" placeholder="name@company.co.uk">
+                <input type="email" id="email" name="email" required autocomplete="email" placeholder="name@company.co.uk" aria-describedby="error-email" aria-invalid="false">
                 <span class="field-error-msg" id="error-email" role="alert">Please enter a valid work email address.</span>
               </div>
 
@@ -177,13 +179,13 @@
 
             <div class="form-group" id="group-help">
               <label for="help">What do you need help with? <span class="required-star" aria-hidden="true">*</span></label>
-              <textarea id="help" name="help" required placeholder="Tell us briefly about your current accounting setup, number of staff, or immediate requirements..."></textarea>
+              <textarea id="help" name="help" required placeholder="Tell us briefly about your current accounting setup, number of staff, or immediate requirements..." aria-describedby="error-help" aria-invalid="false"></textarea>
               <span class="field-error-msg" id="error-help" role="alert">Please provide a brief note on what you need help with.</span>
             </div>
 
             <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
               <button type="submit" class="btn btn-primary" id="submit-btn" style="width: 100%;">
-                Book Your Free First Virtual Consultation
+                Send Enquiry
               </button>
               <a href="mailto:info@1lifeaccounting.com?subject=1Life%20Accounting%20Consultation%20Enquiry" class="btn btn-outline email-track" style="width: 100%; text-align: center;">
                 Email Directly: info@1lifeaccounting.com
@@ -191,12 +193,12 @@
             </div>
 
             <p class="privacy-disclosure">
-              We respect your privacy. The information you provide will only be used to respond to your consultation enquiry in accordance with our <a href="../privacy/">Privacy Notice</a>. We will never share your details with third parties.
+              We use your details to respond to your enquiry. FormSubmit securely passes the form to our team and applies spam filtering. See our <a href="../privacy/">Privacy Notice</a> and <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">FormSubmit’s privacy policy</a>.
             </p>
 
             <div class="form-success-banner" id="form-success" role="status" aria-live="polite">
-              <h3>Opening Email Client...</h3>
-              <p>Your enquiry details have been prepared. Please send the email generated in your default mail client, or contact us directly at <a href="mailto:info@1lifeaccounting.com">info@1lifeaccounting.com</a>.</p>
+              <h3 id="form-status-title">Enquiry sent</h3>
+              <p id="form-status-message">Thank you. Your enquiry has been sent to our team.</p>
             </div>
           </form>
         </div>

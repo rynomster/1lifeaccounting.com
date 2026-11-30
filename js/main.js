@@ -124,7 +124,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const successBanner = document.getElementById('form-success');
 
   if (form && successBanner) {
-    form.addEventListener('submit', (e) => {
+    const submitButton = document.getElementById('submit-btn');
+    const statusTitle = document.getElementById('form-status-title');
+    const statusMessage = document.getElementById('form-status-message');
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       let isValid = true;
@@ -135,9 +139,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (nameInput && nameGroup) {
         if (!nameInput.value.trim()) {
           nameGroup.classList.add('has-error');
+          nameInput.setAttribute('aria-invalid', 'true');
           isValid = false;
         } else {
           nameGroup.classList.remove('has-error');
+          nameInput.setAttribute('aria-invalid', 'false');
         }
       }
 
@@ -148,9 +154,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (emailInput && emailGroup) {
         if (!emailInput.value.trim() || !emailPattern.test(emailInput.value.trim())) {
           emailGroup.classList.add('has-error');
+          emailInput.setAttribute('aria-invalid', 'true');
           isValid = false;
         } else {
           emailGroup.classList.remove('has-error');
+          emailInput.setAttribute('aria-invalid', 'false');
         }
       }
 
@@ -160,9 +168,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (helpInput && helpGroup) {
         if (!helpInput.value.trim()) {
           helpGroup.classList.add('has-error');
+          helpInput.setAttribute('aria-invalid', 'true');
           isValid = false;
         } else {
           helpGroup.classList.remove('has-error');
+          helpInput.setAttribute('aria-invalid', 'false');
         }
       }
 
@@ -174,39 +184,54 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Gather form values for honest direct dispatch
-      const nameVal = nameInput ? nameInput.value.trim() : '';
-      const emailVal = emailInput ? emailInput.value.trim() : '';
-      const companyVal = document.getElementById('company') ? document.getElementById('company').value.trim() : '';
-      const phoneVal = document.getElementById('phone') ? document.getElementById('phone').value.trim() : '';
-      const prefVal = document.getElementById('meeting-preference') ? document.getElementById('meeting-preference').value : 'virtual';
-      const helpVal = helpInput ? helpInput.value.trim() : '';
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = 'Sending…';
+      }
+      successBanner.style.display = 'none';
 
-      // Prepare mailto payload
-      const subject = encodeURIComponent(`1Life Accounting Consultation Request: ${nameVal}${companyVal ? ' (' + companyVal + ')' : ''}`);
-      const body = encodeURIComponent(
-        `Name: ${nameVal}\n` +
-        `Work Email: ${emailVal}\n` +
-        `Company: ${companyVal || 'N/A'}\n` +
-        `Phone: ${phoneVal || 'N/A'}\n` +
-        `Meeting Preference: ${prefVal}\n\n` +
-        `Details of Enquiry:\n${helpVal}`
-      );
+      try {
+        const ajaxEndpoint = form.action.replace('https://formsubmit.co/', 'https://formsubmit.co/ajax/');
+        const formData = Object.fromEntries(new FormData(form).entries());
+        const response = await fetch(ajaxEndpoint, {
+          method: 'POST',
+          body: JSON.stringify(formData),
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          }
+        });
+        const result = await response.json();
 
-      const mailtoUrl = `mailto:info@1lifeaccounting.com?subject=${subject}&body=${body}`;
+        if (!response.ok || String(result.success).toLowerCase() !== 'true') {
+          throw new Error('Form submission was not accepted');
+        }
 
-      // Open mail client
-      window.location.href = mailtoUrl;
+        form.reset();
+        if (statusTitle) statusTitle.textContent = 'Enquiry sent';
+        if (statusMessage) statusMessage.textContent = 'Thank you. Your enquiry has been sent to our team. We will be in touch.';
+        successBanner.dataset.state = 'success';
+        successBanner.style.display = 'block';
+        successBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
-      // Provide clear on-page guidance
-      successBanner.style.display = 'block';
-      successBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-      // Track lead generation upon genuine user-driven enquiry action
-      trackAnalyticsEvent('generate_lead', {
-        form_destination: 'mailto:info@1lifeaccounting.com',
-        event_category: 'engagement'
-      });
+        trackAnalyticsEvent('generate_lead', {
+          form_destination: 'formsubmit',
+          event_category: 'engagement'
+        });
+      } catch (error) {
+        if (statusTitle) statusTitle.textContent = 'We could not send your enquiry';
+        if (statusMessage) {
+          statusMessage.innerHTML = 'Please try again, or email us directly at <a href="mailto:info@1lifeaccounting.com" class="email-track">info@1lifeaccounting.com</a>.';
+        }
+        successBanner.dataset.state = 'error';
+        successBanner.style.display = 'block';
+        successBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } finally {
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.textContent = 'Send Enquiry';
+        }
+      }
     });
 
     // Clear error states on input
@@ -215,8 +240,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const group = document.getElementById(`group-${fieldId}`);
       if (field && group) {
         field.addEventListener('input', () => {
-          if (group.classList.contains('has-error') && field.value.trim()) {
+          const value = field.value.trim();
+          const isValidField = fieldId === 'email'
+            ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+            : Boolean(value);
+          if (group.classList.contains('has-error') && isValidField) {
             group.classList.remove('has-error');
+            field.setAttribute('aria-invalid', 'false');
           }
         });
       }
