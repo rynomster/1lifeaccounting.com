@@ -227,9 +227,12 @@ document.addEventListener('DOMContentLoaded', () => {
           ? 'We could not confirm delivery'
           : 'We could not send your enquiry';
         if (statusMessage) {
-          statusMessage.innerHTML = 'The form service did not confirm receipt. Your enquiry may still have been sent. To make sure we receive your details, <a href="mailto:info@1lifeaccounting.com" class="email-track">email them to info@1lifeaccounting.com</a>.';
-          const fallbackEmail = statusMessage.querySelector('a');
-          if (fallbackEmail) {
+          statusMessage.innerHTML = 'The form service did not confirm receipt. Your enquiry may still have been sent. To make sure we receive your details, <a href="mailto:info@1lifeaccounting.com" class="details-email email-track">email them to info@1lifeaccounting.com</a>.';
+          statusMessage.querySelectorAll('.email-track').forEach(emailLink => {
+            emailLink.addEventListener('click', () => trackAnalyticsEvent('contact_email_click'));
+          });
+          const detailsEmail = statusMessage.querySelector('.details-email');
+          if (detailsEmail) {
             const values = new FormData(form);
             const subject = encodeURIComponent('1Life Accounting consultation enquiry');
             const body = encodeURIComponent(
@@ -239,7 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
               `Phone: ${values.get('phone') || 'N/A'}\n\n` +
               `Enquiry:\n${values.get('help') || ''}`
             );
-            fallbackEmail.href = `mailto:info@1lifeaccounting.com?subject=${subject}&body=${body}`;
+            detailsEmail.href = `mailto:info@1lifeaccounting.com?subject=${subject}&body=${body}`;
           }
         }
         successBanner.dataset.state = 'error';
